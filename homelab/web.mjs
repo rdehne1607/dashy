@@ -3,7 +3,7 @@ import { randomBytes, createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { read, db, requireThat as check, Failure } from './store.mjs';
 import { authorize, page, audience } from './config.mjs';
-import { active, end } from './session.mjs';
+import { active, end, lifetime, renew } from './session.mjs';
 
 const env = process.env;
 const editor = env.HOMELAB_EDITOR === 'true';
@@ -115,8 +115,8 @@ app.get('/api/auth/callback/homepage-oidc', async (req, res) => {
   check(payload.azp === client && payload.nonce === attempt.nonce && tokens.refresh_token, 401);
   authorize(await read(), payload.sub, editor);
   const id = random();
-  const ttl = Math.min(Number(tokens.refresh_expires_in) || 1800, 36000);
-  const session = { client, sub: payload.sub, grant: tokens.refresh_token };
+  const ttl = lifetime(tokens);
+  const session = { client, sub: payload.sub, grant: tokens.refresh_token, renewed: Date.now() };
   await db().set(sessionKey(id), JSON.stringify(session), 'EX', ttl);
   res.cookie(sid, id, { ...opt, maxAge: ttl * 1000 });
   res.redirect(303, '/');
@@ -125,7 +125,15 @@ app.post('/api/logout', async (req, res) => {
   const session = JSON.parse(await db().getdel(keyFor(req)));
   res.clearCookie(sid, opt);
   res.set('Clear-Site-Data', '"cache", "storage"');
-  if (session) await end(session);
+  if (session) {
+    try {
+      await end(session);
+    } catch {
+      return res.status(502).type('html').send(
+        '<!DOCTYPE html><title>Dashy</title><p>Signed out of Dashy. Keycloak sign-out could not be confirmed. Sign out at Keycloak too.</p>'
+      );
+    }
+  }
   res
     .type('html')
     .send('<!DOCTYPE html><title>Dashy</title><p>Signed out of Dashy.</p><a href="/">Sign in</a>');
@@ -157,12 +165,28 @@ app.use(async (req, res, next) => {
     return res.status(401).json({ error: 'Sign in to Dashy' });
   }
   req.subject = session.sub;
+  req.dashboardSession = session;
   next();
 });
 app.get('/api/config', async (req, res) => res.json(await page(req.subject, editor, req.query.page)));
 app.post('/config-manager/save', express.json({ limit: '1mb' }), async (req, res) => {
   check(editor && req.is('application/json') && req.body, 403);
   res.json(await page(req.subject, editor, req.body.filename, req.body));
+});
+app.post('/api/activity', async (req, res) => {
+  const session = req.dashboardSession;
+  authorize(await read(), session.sub, editor);
+  if (Date.now() - (session.renewed || 0) < 60000) return res.sendStatus(204);
+  const renewed = await renew(session);
+  if (!renewed) return res.sendStatus(401);
+  // A concurrent logout must win. Another tab may already have renewed this grant.
+  const changed = await db().eval(
+    "if redis.call('get',KEYS[1]) ~= ARGV[1] then return 0 end; " +
+    "redis.call('set',KEYS[1],ARGV[2],'EX',ARGV[3]); return 1",
+    1, keyFor(req), JSON.stringify(session), JSON.stringify(renewed.updated), renewed.ttl
+  );
+  if (changed) res.cookie(sid, cookie(req, sid), { ...opt, maxAge: renewed.ttl * 1000 });
+  res.sendStatus(204);
 });
 app.get('/api/session', async (req, res) => {
   const role = authorize(await read(), req.subject, editor);
@@ -176,6 +200,9 @@ app.get('/{*path}', async (req, res) => {
   authorize(await read(), req.subject, editor);
   if (req.path.includes('.') || /^\/(?:api|scim|cors-proxy|config-manager|user-data)(\/|$)/.test(req.path))
     return res.sendStatus(404);
+  // Firefox suppresses the Origin on a form POST under no-referrer.
+  // Keep the strict Origin check and limit referrers to this host.
+  res.set('Referrer-Policy', 'same-origin');
   res.sendFile('dist/index.html', { root: process.cwd(), cacheControl: false });
 });
 app.use((e, req, res, _next) => {

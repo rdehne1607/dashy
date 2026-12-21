@@ -8,6 +8,18 @@
 import { dashboard } from '@/utils/Dashboard';
 import { onMounted, onUnmounted } from 'vue';
 let interval;
+let lastActivity = 0;
+const activityEvents = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+async function activity(event) {
+  if (!event.isTrusted || document.hidden || Date.now() - lastActivity < 60000) return;
+  lastActivity = Date.now();
+  try {
+    const res = await fetch('/api/activity', { method: 'POST', cache: 'no-store' });
+    if ([401, 403].includes(res.status)) await check();
+  } catch {
+    // The next interaction can retry when the network returns.
+  }
+}
 async function check() {
   try {
     const res = await fetch('/api/session', { cache: 'no-store' });
@@ -19,10 +31,12 @@ async function check() {
   }
 }
 onMounted(() => {
+  activityEvents.forEach((name) => window.addEventListener(name, activity, { passive: true }));
   interval = setInterval(check, 60000);
   window.addEventListener('focus', check);
 });
 onUnmounted(() => {
+  activityEvents.forEach((name) => window.removeEventListener(name, activity));
   clearInterval(interval);
   window.removeEventListener('focus', check);
 });

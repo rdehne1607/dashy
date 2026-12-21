@@ -26,3 +26,20 @@ export async function end(token) {
   const response = await post("logout", { refresh_token: token.grant });
   if (!response.ok) throw Error("Keycloak logout unavailable");
 }
+
+export function lifetime(tokens) {
+  const remaining = Number(tokens.refresh_expires_in);
+  if (!Number.isSafeInteger(remaining) || remaining <= 0) throw Error("Missing refresh lifetime");
+  return Math.min(remaining, 4 * 3600);
+}
+
+// Refresh only on real dashboard activity. Never turn session checks into keepalives.
+export async function renew(session) {
+  const response = await post("token", { grant_type: "refresh_token", refresh_token: session.grant });
+  if (response.status === 400) return null;
+  if (!response.ok) throw Error("Session refresh unavailable");
+  const tokens = await response.json();
+  const updated = { ...session, grant: tokens.refresh_token, renewed: Date.now() };
+  if (!(await active(updated))) return null;
+  return { updated, ttl: lifetime(tokens) };
+}
