@@ -54,7 +54,7 @@
             <!-- Display location of config file -->
             <p class="config-location">
                 Using config from
-                <a :href="configPath">{{ configPath }}</a>
+                <strong>Valkey · {{ configPath }}</strong>
             </p>
             <AppVersion :doUpdateCheck="false" />
           </div>
@@ -82,6 +82,9 @@
     <TabItem id="cloud" :name="$t('cloud-sync.title')" v-if="enableConfig" hidden>
       <CloudBackupRestore />
     </TabItem>
+    <TabItem id="kv" name="Key-value editor" v-if="enableConfig">
+      <KvEditor />
+    </TabItem>
   </Tabs>
   <ConfirmDialog
     v-model:open="showResetConfirm"
@@ -94,6 +97,7 @@
 
 <script>
 
+import KvEditor from './KvEditor.vue';
 import { defineAsyncComponent, h } from 'vue';
 import { localStorageKeys, modalNames } from '@/utils/config/defaults';
 import { getUsersLanguage, clearScopedLocalConfig } from '@/utils/config/ConfigHelpers';
@@ -149,8 +153,7 @@ export default {
     },
     configPath() {
       return this.$store.state.currentConfigInfo?.confPath
-      || import.meta.env.VITE_APP_CONFIG_PATH
-      || '/conf.yml';
+      || 'root';
     },
     currentTheme() {
         return this.$store.getters.appConfig?.theme || '';
@@ -162,6 +165,7 @@ export default {
     Button,
     ConfirmDialog,
     JsonEditor,
+    KvEditor,
     CustomCssEditor,
     CloudBackupRestore,
     AppInfo,

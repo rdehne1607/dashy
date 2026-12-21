@@ -8,6 +8,7 @@
     @closed="modalClosed"
   >
     <div class="interactive-editor-inner edit-widget-inner" v-if="allowViewConfig">
+      <GroupVisibility v-model="audience" />
       <h3 class="title">
         {{ $t(`interactive-editor.edit-widget.${isAddNew ? 'add' : 'edit'}-widget-title`) }}
       </h3>
@@ -126,6 +127,7 @@ export default {
       modalName: modalNames.EDIT_WIDGET,
       form: emptyForm(),
       optionRows: [],
+      audience: [],
       boolRadioOptions: [
         { label: 'true', value: 'true' },
         { label: 'false', value: 'false' },
@@ -140,6 +142,7 @@ export default {
     if (this.isAddNew) return;
     const live = this.$store.getters.getSectionByName(this.sectionName);
     const widget = safeClone(live?.widgets?.[this.widgetIndex], {});
+    this.audience = [...(widget.visibleToGroups || [])];
     this.form = {
       type: widget.type || '',
       label: widget.label || '',
@@ -166,7 +169,7 @@ export default {
     },
     /* Build a clean widget object, omitting empty/default fields so they don't bloat the YAML. */
     buildWidget() {
-      const widget = { type: this.form.type.trim() };
+      const widget = { type: this.form.type.trim(), visibleToGroups: this.audience };
       if (this.form.label) widget.label = this.form.label;
       if (this.form.updateInterval !== '' && this.form.updateInterval !== null) {
         widget.updateInterval = Number(this.form.updateInterval);

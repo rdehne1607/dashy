@@ -24,7 +24,10 @@
       "items": {
         "title": "Page",
         "type": "object",
-        "required": ["name", "path"],
+        "required": [
+          "name",
+          "path"
+        ],
         "additionalProperties": false,
         "properties": {
           "name": {
@@ -144,6 +147,16 @@
                 }
               }
             }
+          },
+          "visibleToGroups": {
+            "type": "array",
+            "title": "Visible to groups",
+            "description": "SCIM group IDs. An empty list inherits the parent audience.",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }
@@ -192,6 +205,16 @@
                 ],
                 "default": "newtab",
                 "description": "Where / how the item is opened when it's clicked"
+              },
+              "visibleToGroups": {
+                "type": "array",
+                "title": "Visible to groups",
+                "description": "SCIM group IDs. An empty list inherits the parent audience.",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             }
           }
@@ -224,7 +247,11 @@
           "title": "Theme Color",
           "type": "string",
           "description": "Color applied to the browser chrome (mobile address bar). Any valid CSS color value.",
-          "examples": ["#2a7cf0", "rebeccapurple", "rgb(40, 60, 120)"]
+          "examples": [
+            "#2a7cf0",
+            "rebeccapurple",
+            "rgb(40, 60, 120)"
+          ]
         }
       },
       "required": [
@@ -427,7 +454,9 @@
         },
         "contentMaxWidth": {
           "title": "Content Max Width",
-          "type": ["string"],
+          "type": [
+            "string"
+          ],
           "description": "Max width of the main sections area on the homepage. Pass as a percentage or CSS unit. Leave blank for the responsive default",
           "examples": [
             "98%",
@@ -556,7 +585,9 @@
         "externalStyleSheet": {
           "title": "External Stylesheets",
           "description": "URL or list of URLs of external stylesheets to load",
-          "type": ["array"],
+          "type": [
+            "array"
+          ],
           "items": {
             "type": "string"
           }
@@ -650,10 +681,20 @@
                   }
                 },
                 "additionalProperties": false,
-                "required": ["user"],
+                "required": [
+                  "user"
+                ],
                 "oneOf": [
-                  { "required": ["hash"] },
-                  { "required": ["password"] }
+                  {
+                    "required": [
+                      "hash"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "password"
+                    ]
+                  }
                 ]
               }
             },
@@ -682,21 +723,21 @@
                   "type": "string",
                   "description": "ClientId from OIDC provider"
                 },
-                "adminRole" : {
+                "adminRole": {
                   "title": "Admin Role",
                   "type": "string",
                   "description": "The role that will be considered as admin. If not set, no roles will be considered as admin"
                 },
-                "adminGroup" : {
+                "adminGroup": {
                   "title": "Admin Group",
                   "type": "string",
                   "description": "The group that will be considered as admin. If not set, no groups will be considered as admin"
                 },
-                "scope" : {
-                    "title": "OIDC Scope",
-                    "type": "string",
-                    "description": "The scope(s) to request from the OIDC provider"
-                  },
+                "scope": {
+                  "title": "OIDC Scope",
+                  "type": "string",
+                  "description": "The scope(s) to request from the OIDC provider"
+                },
                 "showLoginPage": {
                   "title": "Show Dashy's Login Page",
                   "type": "boolean",
@@ -717,7 +758,9 @@
                 "allowedIssuers": {
                   "title": "Allowed Token Issuers",
                   "type": "array",
-                  "items": { "type": "string" },
+                  "items": {
+                    "type": "string"
+                  },
                   "description": "List of issuer URLs to accept tokens from, overriding the issuer in the discovery document. Only needed for multi-tenant providers where the token issuer differs from the configured endpoint"
                 },
                 "disableServerSideCheck": {
@@ -791,7 +834,7 @@
                   "description": "The Client ID of the client you created for use with Dashy"
                 },
                 "idpHint": {
-                  "title" : "IdP hint",
+                  "title": "IdP hint",
                   "type": "string",
                   "description": "Set to the 'Alias' of an existing Identity Provider in the specified realm to skip the Keycloak login page and redirect straight to the external IdP for authentication"
                 },
@@ -1316,7 +1359,14 @@
                   "type": "string",
                   "pattern": "^[a-z0-9_-]+$",
                   "not": {
-                    "enum": ["home", "minimal", "workspace", "login", "download", "404"]
+                    "enum": [
+                      "home",
+                      "minimal",
+                      "workspace",
+                      "login",
+                      "download",
+                      "404"
+                    ]
                   },
                   "description": "A short lowercase word which, when visited as a path on your dashboard (e.g. /my-app), redirects straight to this item"
                 },
@@ -1472,9 +1522,34 @@
                         "title": "Background Color",
                         "type": "string",
                         "description": "An optional background color for the sub-item"
+                      },
+                      "visibleToGroups": {
+                        "type": "array",
+                        "title": "Visible to groups",
+                        "description": "SCIM group IDs. An empty list inherits the parent audience.",
+                        "uniqueItems": true,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
                       }
                     }
                   }
+                },
+                "visibleToGroups": {
+                  "type": "array",
+                  "title": "Visible to groups",
+                  "description": "SCIM group IDs. An empty list inherits the parent audience.",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "metricSource": {
+                  "type": "string",
+                  "title": "Homelab metric",
+                  "description": "Metric name from the server catalog"
                 }
               }
             }
@@ -1526,6 +1601,16 @@
                   "title": "Ignore Errors",
                   "type": "boolean",
                   "description": "If set to true, widget errors will not be displayed"
+                },
+                "visibleToGroups": {
+                  "type": "array",
+                  "title": "Visible to groups",
+                  "description": "SCIM group IDs. An empty list inherits the parent audience.",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               }
             }
@@ -1534,6 +1619,16 @@
             "title": "Filtered Items - temp",
             "type": "array",
             "description": "This attribute will be deprecated in the next release - do not use!"
+          },
+          "visibleToGroups": {
+            "type": "array",
+            "title": "Visible to groups",
+            "description": "SCIM group IDs. An empty list inherits the parent audience.",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }

@@ -1,5 +1,5 @@
 import { createStore } from 'vuex';
-import { load as yamlLoad } from '@/utils/yaml';
+import { configUrl, loadPage, dashboard } from '@/utils/Dashboard';
 import request from '@/utils/request';
 import Keys from '@/utils/StoreMutations';
 import {
@@ -69,6 +69,7 @@ let latestConfigLoad = 0;
 
 /* Read + JSON-parse a raw localStorage slot, returning undefined on miss/fail. */
 const readLocal = (key) => {
+  if (!dashboard.editor || /^(appConfig|pageInfo|confSections|confPages)/.test(key)) return undefined;
   const raw = localStorage.getItem(key);
   if (!raw) return undefined;
   try { return JSON.parse(raw); } catch (e) {
@@ -231,9 +232,9 @@ const store = createStore({
       void state.authRevision; // Re-evaluate when auth state changes
       const appConfig = getters.appConfig;
       const perms = {
-        allowWriteToDisk: true,
-        allowSaveLocally: true,
-        allowViewConfig: true,
+        allowWriteToDisk: dashboard.editor,
+        allowSaveLocally: false,
+        allowViewConfig: dashboard.editor,
       };
       // Disable saving changes locally, only
       if (appConfig.preventLocalSave) {
@@ -454,15 +455,15 @@ const store = createStore({
   actions: {
     /* Fetches the root config file, only ever called by INITIALIZE_CONFIG */
     async [INITIALIZE_ROOT_CONFIG]({ commit }) {
-      const configFilePath = import.meta.env.VITE_APP_CONFIG_PATH || '/conf.yml';
+      const configFilePath = configUrl('');
       try {
         // Attempt to fetch the YAML file
         const response = await request.get(configFilePath, makeBasicAuthHeaders());
         let data;
         try {
-          data = yamlLoad(response.data);
+          data = loadPage(response.data);
         } catch (parseError) {
-          commit(CRITICAL_ERROR_MSG, `Failed to parse YAML: ${parseError.message}`);
+          commit(CRITICAL_ERROR_MSG, `Failed to load Valkey configuration: ${parseError.message}`);
           return { ...emptyConfig };
         }
         // Replace missing root properties with empty objects
@@ -520,7 +521,7 @@ const store = createStore({
         const isRemote = /^https?:\/\//i.test(subConfigPath);
         let response;
         try {
-          response = await request.get(subConfigPath, isRemote ? {} : makeBasicAuthHeaders());
+          response = await request.get(configUrl(subConfigPath), makeBasicAuthHeaders());
           sessionStorage.removeItem(SUB_CONFIG_RELOAD_KEY);
         } catch (fetchErr) {
           if (superseded()) return state.config; // User moved on, so not their error
@@ -542,7 +543,7 @@ const store = createStore({
         if (superseded()) return state.config;
         let subFile;
         try {
-          subFile = yamlLoad(response.data) || {};
+          subFile = loadPage(response.data, subConfigPath);
         } catch (parseError) {
           commit(CRITICAL_ERROR_MSG, `Failed to parse sub-config YAML: ${parseError.message}`);
           return { ...emptyConfig };

@@ -8,6 +8,9 @@
       <h3>{{ $t('interactive-editor.menu.edit-pages-btn') }}</h3>
       <SaveCancelButtons :saveClick="saveToState" :cancelClick="cancelEditing" />
       <SchemaForm v-model="formData" :schema="customSchema" />
+      <div v-for="(page, index) in formData" :key="index">
+        <strong>{{ page.name }}</strong><GroupVisibility v-model="page.visibleToGroups" />
+      </div>
       <SaveCancelButtons :saveClick="saveToState" :cancelClick="cancelEditing" />
     </div>
     <AccessError v-else />
@@ -76,6 +79,7 @@ export default {
       try {
         const pruned = pruneSchemaDefaults(this.formData, this.customSchema);
         const pages = Array.isArray(pruned) ? pruned : [];
+        pages.forEach((page,i) => { page.visibleToGroups = this.formData[i].visibleToGroups || []; });
         this.$store.commit(StoreKeys.SET_PAGES, pages);
         this.$store.commit(StoreKeys.SET_EDIT_MODE, true);
         InfoHandler(`Pages list updated (${pages.length} page${pages.length === 1 ? '' : 's'})`, InfoKeys.EDITOR);

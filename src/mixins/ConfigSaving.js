@@ -1,8 +1,7 @@
 import { Progress } from 'rsup-progress';
-import { dump as yamlDump } from '@/utils/yaml';
-import request from '@/utils/request';
+import { savePage } from '@/utils/Dashboard';
 import ErrorHandler, { InfoHandler } from '@/utils/logging/ErrorHandler';
-import { localStorageKeys, serviceEndpoints } from '@/utils/config/defaults';
+import { localStorageKeys } from '@/utils/config/defaults';
 import {
   configScope, stripRootOwnedFields, clearScopedLocalConfig,
 } from '@/utils/config/ConfigHelpers';
@@ -35,20 +34,17 @@ export default {
         ...base,
         sections: (base.sections || []).map(({ filteredItems: _filteredItems, ...s }) => s),
       };
-      const yaml = yamlDump(JSON.parse(JSON.stringify(jsonConfig)));
-      const baseUrl = import.meta.env.VITE_APP_DOMAIN || window.location.origin;
-      const endpoint = `${baseUrl}${serviceEndpoints.save}`;
-      const filename = isSubPag ? (state.currentConfigInfo.confPath || '') : '';
-      const body = { config: yaml, timestamp: new Date(), filename };
-      const saveRequest = request.post(endpoint, body);
+      const filename = isSubPag ? state.currentConfigInfo.confPath : '';
+      const saveRequest = savePage(filename, jsonConfig);
       this.progress.start();
       return saveRequest.then((response) => {
         this.saveSuccess = response.data.success || false;
         this.responseText = response.data.message;
         if (this.saveSuccess) {
           this.carefullyClearLocalStorage();
+          if (!isSubPag) this.$store.commit(StoreKeys.SET_ROOT_CONFIG, jsonConfig);
           this.showToast(this.$t('config-editor.success-msg-disk'), true);
-          InfoHandler('Config has been written to disk successfully', 'Config Update');
+          InfoHandler('Config has been saved in Valkey successfully', 'Config Update');
         } else {
           ErrorHandler(`Failed to save config. ${this.responseText || 'Unknown error'}`);
           this.showToast(this.$t('config-editor.error-msg-cannot-save'), false);

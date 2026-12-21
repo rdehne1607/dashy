@@ -1,3 +1,5 @@
+**Homelab edition** — [Keycloak, SCIM, Valkey and image build instructions](homelab/README.md). Use the homelab image script for this branch.
+
 
 <h1 align="center">Dashy</h1>
 <p align="center">

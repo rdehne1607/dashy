@@ -8,6 +8,7 @@
       <h3>
         {{ $t(`interactive-editor.edit-section.${isAddNew ? 'add' : 'edit'}-section-title`) }}
       </h3>
+      <GroupVisibility v-model="sectionData.visibleToGroups" />
       <SchemaForm v-model="sectionData" :schema="customSchema" />
       <SaveCancelButtons :saveClick="saveSection" :cancelClick="modalClosed" />
     </div>
@@ -97,6 +98,7 @@ export default {
       try {
         /* Form only edits metadata, so preserve the live section's items array. */
         const payload = pruneSchemaDefaults(this.sectionData, this.customSchema);
+        payload.visibleToGroups = this.sectionData.visibleToGroups || [];
         const nameError = this.validateName(payload.name);
         if (nameError) { this.$toast.error(nameError); return; }
         if (!this.isAddNew) {

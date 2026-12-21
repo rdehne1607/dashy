@@ -53,8 +53,8 @@ export default defineConfig({
     vue(),
     svgLoader(),
     serveUserData(),
-    copyUserDataConfig(),
-    VitePWA({
+    // No disk dashboard in the homelab build.
+    VitePWA({ disable: true,
       registerType: 'prompt',
       useCredentials: true,
       manifest: {

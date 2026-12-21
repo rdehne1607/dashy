@@ -2,11 +2,12 @@
   <div id="dashy" :style="topLevelStyleModifications" :class="[subPageClassName, `view-${currentView}`]">
     <EditModeTopBanner v-if="isEditMode" />
     <LoadingScreen :isLoading="isLoading" v-if="shouldShowSplash" />
+    <SessionBar />
     <Header :pageInfo="pageInfo" />
     <router-view v-if="!isFetching" />
     <CriticalError v-if="hasCriticalError" />
     <Footer :text="footerText" v-if="footerVisible && !isFetching" />
-    <RemoteConfigLoader v-if="!isFetching" />
+
   </div>
 </template>
 <script>
@@ -16,7 +17,7 @@ import Footer from '@/components/PageStrcture/Footer.vue';
 import EditModeTopBanner from '@/components/InteractiveEditor/EditModeTopBanner.vue';
 import CriticalError from '@/components/PageStrcture/CriticalError.vue';
 import LoadingScreen from '@/components/PageStrcture/LoadingScreen.vue';
-import RemoteConfigLoader from '@/components/Configuration/RemoteConfigLoader.vue';
+import SessionBar from '@/components/PageStrcture/SessionBar.vue';
 import { welcomeMsg } from '@/utils/logging/CoolConsole';
 import ErrorHandler from '@/utils/logging/ErrorHandler';
 import { syncPageMeta } from '@/utils/PageMeta';
@@ -39,7 +40,7 @@ export default {
     LoadingScreen,
     EditModeTopBanner,
     CriticalError,
-    RemoteConfigLoader,
+    SessionBar,
   },
   data() {
     return {

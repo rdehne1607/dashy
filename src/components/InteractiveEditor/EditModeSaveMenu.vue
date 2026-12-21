@@ -22,7 +22,7 @@
       <Button
         class="edit-config-file-btn"
         :click="openEditConfigAsCode"
-        :disallow="!permissions.allowSaveLocally"
+        :disallow="!permissions.allowViewConfig"
         v-tooltip="tooltip($t('interactive-editor.menu.edit-config-as-code-tooltip'))"
       >
         {{ $t('interactive-editor.menu.edit-config-as-code-btn') }}
@@ -67,6 +67,7 @@
         {{ $t('interactive-editor.menu.config-save-methods-subheading') }}
       </p>
       <Button
+        v-if="permissions.allowSaveLocally"
         :click="saveLocally"
         :disallow="!permissions.allowSaveLocally"
         v-tooltip="tooltip($t('interactive-editor.menu.save-locally-tooltip'))"

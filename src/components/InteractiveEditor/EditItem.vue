@@ -11,6 +11,7 @@
     <!-- Title and Item ID -->
     <h3 class="title">Edit Item</h3>
     <p class="sub-title">Editing {{item.title}} (ID: {{itemId}})</p>
+    <GroupVisibility v-model="audience" />
     <!-- If no elements added to form, show info message -->
     <p class="warning-note" v-if="formData.length === 0">
       No data configured yet. Click an attribute in the list below to add the field to the form.
@@ -93,6 +94,7 @@ export default {
       formData: [], // Array of form fields
       additionalFormData: [], // Array of not-yet-used form fields
       item: {},
+      audience: [],
       boolRadioOptions: [
         { label: 'true', value: 'true' },
         { label: 'false', value: 'false' },
@@ -123,6 +125,7 @@ export default {
     if (!this.isNew) { // Get existing item data
       this.item = this.getItemFromState(this.itemId);
     }
+    this.audience = [...(this.item.visibleToGroups || [])];
     this.formData = this.makeInitialFormData();
     this.$modal.show(modalNames.EDIT_ITEM);
   },
@@ -151,6 +154,7 @@ export default {
         this.item[property] || requiredFields.includes(property)
       ) && !unneededFields.includes(property);
       Object.keys(this.schema).forEach((property) => {
+        if (property === 'visibleToGroups') return;
         const singleRow = this.makeRowData(property);
         if (isPrimaryField(property)) {
           formData.push(singleRow);
@@ -205,7 +209,7 @@ export default {
     /* Saves the updated item to VueX Store */
     saveItem() {
       // Convert form data back into section.item data structure
-      const structured = {};
+      const structured = { visibleToGroups: this.audience };
       this.formData.forEach((row) => { structured[row.name] = row.value; });
       if (!structured.title) { // Missing title, show error and don't proceed
         this.$toast.error(this.$t('interactive-editor.edit-item.missing-title-err'));

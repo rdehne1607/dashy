@@ -104,7 +104,8 @@
 </template>
 
 <script>
-import { load as yamlLoad, dump as yamlDump } from '@/utils/yaml';
+import { configUrl } from '@/utils/Dashboard';
+import { dump as yamlDump } from '@/utils/yaml';
 import Button from '@/components/FormElements/Button';
 import AccessError from '@/components/Configuration/AccessError';
 import DownloadConfigIcon from '@/assets/interface-icons/config-download-file.svg';
@@ -112,7 +113,7 @@ import CopyConfigIcon from '@/assets/interface-icons/interactive-editor-copy-cli
 import EditIcon from '@/assets/interface-icons/config-edit-json.svg';
 import PreviewIcon from '@/assets/interface-icons/config-preview.svg';
 import request from '@/utils/request';
-import { formatConfigPath, makePageName, makeRoutePath } from '@/utils/config/ConfigHelpers';
+import { makePageName, makeRoutePath } from '@/utils/config/ConfigHelpers';
 import { validateConfig, formatIssue } from '@/utils/config/validateConfig';
 import { ErrorHandler, InfoHandler, InfoKeys } from '@/utils/logging/ErrorHandler';
 
@@ -167,10 +168,10 @@ export default {
     currentConfigPath() {
       return this.$store.state.currentConfigInfo?.confPath
         || import.meta.env.VITE_APP_CONFIG_PATH
-        || '/conf.yml';
+        || 'root';
     },
     currentConfigHref() {
-      return formatConfigPath(this.currentConfigPath);
+      return configUrl(this.$store.state.currentConfigInfo?.confPath);
     },
     currentIssues() {
       return validateConfig(this.config).errors.map((e) => formatIssue(e));
@@ -205,10 +206,10 @@ export default {
     },
     async loadRow(row) {
       try {
-        const res = await request.get(formatConfigPath(row.path));
+        const res = await request.get(configUrl(row.path));
         let parsed;
         try {
-          parsed = yamlLoad(res.data) || {};
+          parsed = res.data.config || {};
         } catch (parseErr) {
           row.status = 'error';
           ErrorHandler(`Sub-config parse failed: ${row.path}`, parseErr);
@@ -284,7 +285,7 @@ export default {
       this.$emit('navigate-tab', 'edit');
     },
     rawPathHref(row) {
-      return formatConfigPath(row.path);
+      return configUrl(row.isRoot ? '' : row.path);
     },
     tooltip(content) {
       return { content, popperClass: 'in-modal-tt' };
