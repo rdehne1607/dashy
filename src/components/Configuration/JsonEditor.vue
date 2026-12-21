@@ -255,6 +255,7 @@ export default {
         const state = EditorState.create({
           doc: this.initialDoc,
           extensions: [
+            EditorView.cspNonce.of(document.querySelector('meta[name="dashy-style"]')?.nonce || ''),
             lineNumbers(),
             highlightActiveLineGutter(),
             highlightActiveLine(),

@@ -29,6 +29,7 @@ function injectStyles() {
   if (stylesInjected) return;
   stylesInjected = true;
   const style = document.createElement('style');
+  style.nonce = document.querySelector('meta[name="dashy-style"]')?.nonce || '';
   style.id = 'dashy-tooltip-styles';
   style.textContent = `
 .dashy-tooltip {

@@ -1,19 +1,5 @@
-/**
- * Single shared AJV validator for Dashy's ConfigSchema.json.
- * Used by:
- *   - schemaLinter.js (CodeMirror diagnostics in the JSON editor)
- *   - ExportConfigMenu (status badges per config in the export dialog)
- * Note: SchemaForm.vue keeps its own AJV instance because JSONForms manages it.
- */
-import Ajv from 'ajv';
-import addFormats from 'ajv-formats';
-import schema from './ConfigSchema.json';
-
-const ajv = new Ajv({ allErrors: true, strict: false });
-addFormats(ajv);
-
-/* Raw compiled validator: call as a fn, then read .errors. Prefer validateConfig() unless you need positions. */
-export const compiledValidator = ajv.compile(schema);
+import { compiledValidator } from './validators.generated.mjs';
+export { compiledValidator };
 
 /* Convenience wrapper returning { valid, errors }. */
 export function validateConfig(data) {

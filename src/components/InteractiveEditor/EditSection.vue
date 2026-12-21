@@ -18,7 +18,6 @@
 
 <script>
 import { defineAsyncComponent } from 'vue';
-import DashySchema from '@/utils/config/ConfigSchema.json';
 import StoreKeys from '@/utils/StoreMutations';
 import { modalNames } from '@/utils/config/defaults';
 import ErrorHandler, { InfoHandler, InfoKeys } from '@/utils/logging/ErrorHandler';
@@ -32,28 +31,7 @@ const SchemaForm = defineAsyncComponent(() => import('@/components/FormElements/
 
 /* Curated subset of the section schema: omits `items` (edited per-item elsewhere)
  * and trims displayData to the commonly-tweaked attributes. */
-const sectionProps = DashySchema.properties.sections.items.properties;
-const displayProps = sectionProps.displayData.properties;
-const SECTION_SCHEMA = {
-  type: 'object',
-  required: DashySchema.properties.sections.items.required,
-  properties: {
-    name: sectionProps.name,
-    icon: sectionProps.icon,
-    displayData: {
-      type: 'object',
-      title: sectionProps.displayData.title,
-      description: sectionProps.displayData.description,
-      properties: {
-        sortBy: displayProps.sortBy,
-        rows: displayProps.rows,
-        cols: displayProps.cols,
-        collapsed: displayProps.collapsed,
-        hideForGuests: displayProps.hideForGuests,
-      },
-    },
-  },
-};
+import { SECTION_SCHEMA } from '@/utils/config/editorSchemas.mjs';
 
 export default {
   name: 'EditSection',

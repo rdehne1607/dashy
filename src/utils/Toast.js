@@ -34,6 +34,7 @@ function injectStyles() {
   if (stylesInjected) return;
   stylesInjected = true;
   const style = document.createElement('style');
+  style.nonce = document.querySelector('meta[name="dashy-style"]')?.nonce || '';
   style.id = 'dashy-toast-styles';
   style.textContent = `
     #${CONTAINER_ID} {

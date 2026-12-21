@@ -19,7 +19,6 @@
 
 <script>
 import { defineAsyncComponent } from 'vue';
-import DashySchema from '@/utils/config/ConfigSchema.json';
 import StoreKeys from '@/utils/StoreMutations';
 import { modalNames } from '@/utils/config/defaults';
 import ErrorHandler, { InfoHandler, InfoKeys } from '@/utils/logging/ErrorHandler';
@@ -32,29 +31,7 @@ const SchemaForm = defineAsyncComponent(() => import('@/components/FormElements/
 
 /* Curated subset of the pages schema (name, path, and the most commonly
  * toggled displayData flag). Full option list is in the docs. */
-const pagesSchema = DashySchema.properties.pages;
-const itemProps = pagesSchema.items.properties;
-const PAGES_SCHEMA = {
-  type: 'array',
-  title: pagesSchema.title,
-  description: pagesSchema.description,
-  items: {
-    type: 'object',
-    title: pagesSchema.items.title,
-    required: pagesSchema.items.required,
-    properties: {
-      name: itemProps.name,
-      path: itemProps.path,
-      displayData: {
-        type: 'object',
-        title: 'Display (see docs for more options)',
-        properties: {
-          hideForGuests: itemProps.displayData.properties.hideForGuests,
-        },
-      },
-    },
-  },
-};
+import { PAGES_SCHEMA } from '@/utils/config/editorSchemas.mjs';
 
 export default {
   name: 'EditMultiPages',

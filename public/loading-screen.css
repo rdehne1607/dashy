@@ -61,3 +61,5 @@ body { margin: 0; }
   #app .loading-placeholder .catastrophic-error p.err-l2 { font-size: 1.2vh !important; }
 }
 ::selection { background-color: #e11a4bfc; color: #121212; }
+
+#err-wrap { display:none; }

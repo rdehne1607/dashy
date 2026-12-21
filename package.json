@@ -7,8 +7,10 @@
   "scripts": {
     "start": "node homelab/web.mjs",
     "test:homelab": "node --test homelab/*.test.mjs",
+    "predev": "node homelab/validators.mjs",
+    "pretest": "node homelab/validators.mjs",
     "dev": "vite",
-    "build": "vite build",
+    "build": "node homelab/validators.mjs && vite build",
     "preview": "vite preview",
     "lint": "eslint \"src/**/*.{js,vue}\"",
     "validate-locales": "node tests/locales/check-locales.js",

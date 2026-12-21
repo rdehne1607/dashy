@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import express from 'express';
 import { randomBytes, createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -35,14 +36,22 @@ const opt = { secure: true, sameSite: 'lax', httpOnly: true, path: '/' };
 const hash = (v) => createHash('sha256').update(v).digest('base64url');
 const sessionKey = (id) => 'dashy:session:' + client + ':' + hash(id);
 const keyFor = (req) => sessionKey(cookie(req, sid) || '');
+const shell = readFileSync('dist/index.html', 'utf8');
 const app = express();
 app.disable('x-powered-by');
 app.use((req, res, next) => {
+  res.locals.styleNonce = random();
   res.set({
     'Cache-Control': 'private, no-store',
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',
-    'Content-Security-Policy': "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
+    'Content-Security-Policy': [
+      "default-src 'self'", "base-uri 'self'", "object-src 'none'", "frame-ancestors 'none'",
+      "frame-src 'self'", "script-src 'self'", `style-src 'self' 'nonce-${res.locals.styleNonce}'`, "worker-src 'self' blob:",
+      "font-src 'self' data:", "img-src 'self' data: blob:",
+      "form-action 'self' " + new URL(issuer).origin,
+      "connect-src 'self' " + origin.replace(/^https:/, 'wss:'),
+    ].join('; '),
   });
   next();
 });
@@ -142,7 +151,7 @@ app.post('/api/logout', async (req, res) => {
 // are never served from disk, including when a user guesses a subpage key.
 app.use((req, res, next) => {
   if (
-    !/^\/(?:assets|fonts|web-icons|widget-resources|item-icons)\/|^\/(?:favicon\.ico|loading-screen\.css|theme-fonts\.css|manifest\.json)$/.test(
+    !/^\/(?:assets|fonts|web-icons|widget-resources|item-icons)\/|^\/(?:favicon\.ico|loader-delay\.js|loading-screen\.css|theme-fonts\.css|manifest\.json)$/.test(
       req.path
     ) ||
     /%|\\|\.\.|\.ya?ml$/i.test(req.path)
@@ -203,7 +212,7 @@ app.get('/{*path}', async (req, res) => {
   // Firefox suppresses the Origin on a form POST under no-referrer.
   // Keep the strict Origin check and limit referrers to this host.
   res.set('Referrer-Policy', 'same-origin');
-  res.sendFile('dist/index.html', { root: process.cwd(), cacheControl: false });
+  res.type('html').send(shell.replace('<head>', `<head><meta name="dashy-style" nonce="${res.locals.styleNonce}">`));
 });
 app.use((e, req, res, _next) => {
   const status = e instanceof Failure ? e.status : [400, 404, 413].includes(e.status) ? e.status : 503;
