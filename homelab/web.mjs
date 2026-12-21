@@ -55,7 +55,7 @@ app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') check(req.headers.origin === origin, 403);
   next();
 });
-async function start(req, res) {
+async function start(res, { forceLogin = false } = {}) {
   const state = random(),
     nonce = random(),
     verifier = random(),
@@ -77,6 +77,7 @@ async function start(req, res) {
     code_challenge_method: 'S256',
     code_challenge: hash(verifier),
   });
+  if (forceLogin) params.set('prompt', 'login');
   res.redirect(303, base + 'auth?' + params);
 }
 app.get('/api/auth/callback/homepage-oidc', async (req, res) => {
@@ -134,9 +135,8 @@ app.post('/api/logout', async (req, res) => {
       );
     }
   }
-  res
-    .type('html')
-    .send('<!DOCTYPE html><title>Dashy</title><p>Signed out of Dashy.</p><a href="/">Sign in</a>');
+  // Start a fresh PKCE flow so a lingering SSO cookie cannot silently log the user back in.
+  return start(res, { forceLogin: true });
 });
 // Only compiled, non-personal assets are public. Config, user-data and proxies
 // are never served from disk, including when a user guesses a subpage key.
@@ -161,7 +161,7 @@ app.use(async (req, res, next) => {
       !req.path.startsWith('/api/') &&
       !req.path.includes('.')
     )
-      return start(req, res);
+      return start(res);
     return res.status(401).json({ error: 'Sign in to Dashy' });
   }
   req.subject = session.sub;

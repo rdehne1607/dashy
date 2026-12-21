@@ -38,3 +38,11 @@ server-side URL proxies and user-data file routes are intentionally unavailable.
 Dashy retains its upstream MIT license. The directory, session and metric modules
 in this directory adapt code from [the Homepage fork](https://github.com/rdehne1607/homepage)
 under the included GPLv3 license. This integration is distributed under GPLv3.
+
+## Signing out
+
+The viewer and editor end the linked Keycloak session on sign-out. The browser
+then follows a 303 redirect to a fresh authorization request with PKCE and
+`prompt=login`. Ordinary dashboard visits can still reuse an existing SSO
+session. If Keycloak cannot confirm sign-out, Dashy clears its local session
+and shows a warning instead of redirecting.
